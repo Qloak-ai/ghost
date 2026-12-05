@@ -1,0 +1,60 @@
+/* Qloak Vault — the Qloak Vault drawn as a tree. Scoped .qv-. Colours only from the brand tokens. */
+.gv { background: var(--bg); min-height: 0; overflow: auto; }
+.qv-strip { gap: 6px; padding: 8px 12px; border-bottom: 1px solid var(--line); flex: none; align-items: center; }
+.qv-beta { display: inline-flex; align-items: center; gap: 5px; font: 600 10.5px/1 var(--f-ui); color: var(--el-gold-ink); }
+.qv-main { display: grid; grid-template-columns: minmax(0, 1fr) 236px; gap: 10px; padding: 10px 12px; flex: none; }
+.qv-plant { position: relative; border: 1px solid var(--line2); border-radius: var(--r); background: var(--vellum); min-height: 300px; display: flex; flex-direction: column; }
+.qv-plant svg { flex: 1; width: 100%; min-height: 260px; }
+.qv-branch { stroke: var(--el-ink-2); stroke-linecap: round; opacity: 0.82; }
+.qv-ground { stroke: var(--el-rule-3); stroke-width: 1.2; }
+.qv-vein { stroke: var(--el-chlorophyll-ink); stroke-width: 0.9; opacity: 0.55; fill: none; }
+.qv-leaf { fill: var(--el-chlorophyll); stroke: var(--el-chlorophyll-ink); stroke-width: 0.8; transition: opacity var(--el-dur-2, 220ms) var(--ease); }
+.qv-leaf.turning { fill: var(--el-gold-bright); stroke: var(--el-gold-deep); }
+.qv-leaf.lit { fill: var(--el-gold); stroke: var(--el-gold-deep); filter: drop-shadow(0 0 4px var(--el-gold-edge)); }
+.qv-leaf.fallen { fill: var(--el-silver); stroke: var(--el-silver-deep); opacity: 0.85; }
+.qv-leaf.reserved { stroke: var(--el-gold-deep); stroke-dasharray: 2 1.5; }
+.qv-bud { fill: var(--el-gold-bright); stroke: var(--el-gold-deep); stroke-width: 0.8; }
+.qv-halo { animation: qv-breathe 2.6s ease-in-out infinite; transform-origin: 0 -10px; }
+@keyframes qv-breathe { 0%, 100% { opacity: 0.55; transform: scale(0.92); } 50% { opacity: 1; transform: scale(1.08); } }
+@media (prefers-reduced-motion: reduce) { .qv-halo { animation: none; } .qv-leaf { transition: none; } }
+.qv-legend { gap: 12px; padding: 6px 10px; border-top: 1px solid var(--line); font-size: 11px; color: var(--dim); align-items: center; flex-wrap: wrap; }
+.qv-legend .sw { display: inline-block; width: 9px; height: 9px; border-radius: 50% 0; margin-right: 5px; vertical-align: -1px; }
+.qv-legend .sw.green { background: var(--el-chlorophyll); }
+.qv-legend .sw.gold { background: var(--el-gold); box-shadow: 0 0 5px var(--el-gold-edge); }
+.qv-legend .sw.silver { background: var(--el-silver); }
+.qv-legend .sw.bud { background: var(--el-gold-bright); border-radius: 50%; }
+.qv-side { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.qv-card { display: flex; flex-direction: column; gap: 4px; padding: 9px 11px; border: 1px solid var(--line2); border-radius: var(--r); background: var(--panel); min-width: 0; }
+.qv-card .s { font-size: 11px; line-height: 1.35; }
+.qv-big { font: 600 20px/1.1 var(--f-num); color: var(--text); letter-spacing: -0.02em; }
+.qv-big small { font-size: 11px; color: var(--dim); letter-spacing: 0; font-weight: 400; }
+.qv-addr { font-size: 12.5px; color: var(--text); }
+.qv-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--el-silver); }
+.qv-dot.on { background: var(--el-chlorophyll); box-shadow: 0 0 0 3px var(--el-chlorophyll-wash); }
+.qv-tabs { padding: 4px 12px 8px; flex: none; }
+.qv-pane { padding: 0 12px 10px; flex: 1; min-height: 120px; }
+.qv-tbl td, .qv-tbl th { padding: 5px 8px; font-size: 11.5px; text-align: left; border-bottom: 1px solid var(--line); }
+.qv-regrow { display: flex; flex-direction: column; gap: 10px; }
+.qv-rings { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; }
+.qv-rings li { display: flex; gap: 10px; align-items: baseline; padding: 6px 10px; border-left: 2px solid var(--el-chlorophyll); background: var(--panel); border-radius: 0 var(--r-sm) var(--r-sm) 0; font-size: 12px; }
+.qv-move { display: flex; flex-direction: column; gap: 10px; }
+.qv-mrow { display: grid; grid-template-columns: minmax(0, 1fr) 24px minmax(0, 1fr); gap: 8px; align-items: center; color: var(--dim); }
+.qv-steps { margin: 0; padding-left: 18px; font-size: 12px; line-height: 1.55; color: var(--text2); }
+.qv-hold { display: flex; gap: 6px; flex-wrap: wrap; }
+.qv-phrase { display: flex; flex-direction: column; gap: 10px; max-width: 640px; }
+.qv-words { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px 12px; margin: 0; padding: 10px 12px; list-style: none; border: 1px solid var(--line2); border-radius: var(--r); background: var(--vellum); font: 500 13px/1.6 var(--f-num); }
+.qv-ask { display: flex; flex-direction: column; gap: 3px; }
+.qv-ask .input { width: 120px; height: 24px; }
+.qv-settings { display: flex; flex-direction: column; gap: 10px; max-width: 560px; }
+.qv-setup { display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; padding: 28px 24px; max-width: 560px; margin: 0 auto; }
+.qv-setup h2 { font: 600 20px/1.2 var(--f-head, var(--f-ui)); margin: 0; color: var(--text); }
+.qv-setup p { margin: 0; font-size: 13px; line-height: 1.55; }
+.qv-start { width: 110px; height: 110px; }
+.qv-start path { fill: none; stroke: var(--el-ink-2); stroke-width: 3; stroke-linecap: round; }
+.qv-start .lf { fill: var(--el-chlorophyll); stroke: var(--el-chlorophyll-ink); stroke-width: 1.4; }
+.qv-start .lit { fill: var(--el-gold); filter: drop-shadow(0 0 4px var(--el-gold-edge)); }
+.qv-start .soil { stroke: var(--el-rule-3); stroke-width: 2; }
+.qv-build { width: 100%; display: flex; flex-direction: column; gap: 4px; }
+.qv-restore { width: 100%; display: flex; flex-direction: column; gap: 8px; text-align: left; }
+.qv-restore textarea { width: 100%; font: 13px/1.5 var(--f-num); resize: vertical; }
+.qv-foot { padding: 8px 12px 12px; font-size: 11px; line-height: 1.45; flex: none; border-top: 1px solid var(--line); }
