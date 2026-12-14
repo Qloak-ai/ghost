@@ -11,6 +11,10 @@
 </p>
 
 <p align="center">
+  <b> CA: GoyHAShBePMD4ajnxiX4ySCndU9UUTpQVpguTUcJpump
+</p>
+
+<p align="center">
   <a href="https://qloak-ai.xyz">qloak-ai.xyz</a> ·
   <a href="https://github.com/Qloak-ai/docs">Docs</a> ·
   <a href="https://github.com/Qloak-ai/ghost/releases">Downloads</a> ·
