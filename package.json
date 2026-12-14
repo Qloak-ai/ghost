@@ -1,6 +1,6 @@
 {
   "name": "ghost",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "private": true,
   "description": "Ghost, the Qloak agent for Mac, Windows and Linux: an AI trading agent with a trader, memory, voice and a desktop of its own. Keys stay on your machine. No open ports.",
   "type": "module",
