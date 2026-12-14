@@ -1,37 +1,12 @@
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="brand/ghost/ghost-lockup-on-dark-h256.png">
-    <img src="brand/ghost/ghost-lockup-on-light-h256.png" alt="Ghost" width="320">
-  </picture>
-</p>
+<p align="center"><img src=".github/preview.png" alt="ghost" width="100%"></p>
 
-<p align="center">
-  <b>Ghost</b>, the Qloak agent for Mac, Windows and Linux<br>
-  Keys stay on your machine.
-</p>
+Ghost is Qloak's AI trading agent for Mac, Windows and Linux. It runs on your own computer, trades paper money by rules you set, and keeps your keys on your machine.
 
-<p align="center">
-  <b> CA: GoyHAShBePMD4ajnxiX4ySCndU9UUTpQVpguTUcJpump
-</p>
+[qloak-ai.xyz](https://qloak-ai.xyz) · [X](https://x.com/qloakai) · [All repos](https://github.com/Qloak-ai) · [Docs](https://github.com/Qloak-ai/docs) · [Getting started](docs/GETTING-STARTED.md) · [Security](docs/SECURITY.md)
 
-<p align="center">
-  <a href="https://qloak-ai.xyz">qloak-ai.xyz</a> ·
-  <a href="https://github.com/Qloak-ai/docs">Docs</a> ·
-  <a href="https://github.com/Qloak-ai/ghost/releases">Downloads</a> ·
-  <a href="docs/GETTING-STARTED.md">Getting started</a> ·
-  <a href="docs/SECURITY.md">Security</a>
-</p>
-
-![Ghost buying and selling a coin in the Feed](docs/media/hero.gif)
-
-Ghost is an AI trading agent that runs on your own computer. It watches coins
-as they trade on fifteen chains, trades paper money by rules you set, remembers
-every trade with its reasons, and shows you its work in a small desktop of its
-own. You can talk to it by chat, voice, Telegram or from your phone.
-
-This repository is the full source of the app: the agent, the desktop and the
-contract between them. It is here so anyone can read exactly what runs on
-their machine, and run it from source instead of trusting a download.
+> **Coming soon.** There is no download yet: no installer is published, and
+> no site or person will send you one. Until it ships you can read every line
+> here and run it from source.
 
 > **Paper money first.** Ghost trades paper money until you arm live trading
 > with a typed phrase at your computer. On Elysium, the default chain, and on
@@ -40,27 +15,31 @@ their machine, and run it from source instead of trusting a download.
 > [the paper results](docs/TRADING.md#paper-results) first. Nothing here is
 > financial advice.
 
-## Download
+## What it does
 
-Ready-made installers are on the [Releases page](https://github.com/Qloak-ai/ghost/releases).
-No Node.js needed.
+- Watches coins as they trade on fifteen chains, Elysium first, and shows them
+  in a small desktop of its own.
+- Trades by rules you choose (fourteen strategies, a hard stop, fee checks) on
+  Solana and BNB Chain, on paper until you arm it.
+- Files every closed trade with its reasons, so you can see why it did what it did.
+- Talks with you by chat, by voice with a wake word, through your own
+  Telegram bot, or from your phone. Anything risky waits for your yes.
+- Uses your own model key: Anthropic or OpenRouter, added in the **Keys** app.
+
+## When it ships
+
+The installers will be named after the app and the machine, with no version
+in the name:
 
 | Your computer | File |
 | --- | --- |
-| Mac, Apple silicon | `Ghost-<version>-mac-arm64.dmg` (or `.zip`) |
-| Mac, Intel | `Ghost-<version>-mac-x64.dmg` (or `.zip`) |
-| Windows 10/11, x64 | `Ghost-<version>-win-x64.exe` (installer) or `-win-x64.zip` |
-| Linux, x64 | `Ghost-<version>-linux-x86_64.AppImage` or `-linux-amd64.deb` |
+| Mac, Apple silicon | `Ghost-mac-arm64.zip` (or `.dmg`) |
+| Mac, Intel | `Ghost-mac-x64.zip` (or `.dmg`) |
+| Windows 10/11, x64 | `Ghost-win-x64.exe` (installer) or `Ghost-win-x64.zip` |
+| Linux, x64 | `Ghost-linux-x86_64.AppImage` or `Ghost-linux-amd64.deb` |
 
-The installers are **not signed** with a developer certificate yet:
-
-- **Mac:** open the .dmg and drag **Ghost** into **Applications**. The first
-  time, right-click Ghost and choose **Open** (it is not notarized by Apple).
-- **Windows:** SmartScreen asks once: **More info → Run anyway**.
-- **Linux:** `chmod +x` the AppImage and run it, or `sudo apt install ./Ghost-…deb`.
-
-Each release lists the SHA-256 checksum of every file, so you can check what
-you downloaded.
+They are not signed with a developer certificate yet, so the first start needs
+one extra click (Mac: right-click, **Open**; Windows: **More info → Run anyway**).
 
 ## Run from source
 
@@ -69,7 +48,7 @@ Windows and Linux.
 
 ```bash
 git clone https://github.com/Qloak-ai/ghost
-cd Ghost
+cd ghost
 npm install
 npm start
 ```
@@ -91,7 +70,7 @@ npm test                    # the agent's test suite
 npm run dist -w desktop     # build the installers yourself, into desktop/release/<version>/
 ```
 
-The agent keeps running after you close the window, so the trader, the
+The agent keeps running after you close the window, so the trader, your
 Telegram bot and the phone link stay up. `npm run agent -- stop` shuts it down.
 
 ## Your keys stay on your machine
@@ -109,9 +88,14 @@ Telegram bot and the phone link stay up. `npm run agent -- stop` shuts it down.
 - The agent's shell runs in a sandbox with no network and no access to your
   keys, SSH folder, browser profiles or Ghost's own data.
 
-Data lives in `~/Library/Application Support/Qloak` (Mac), `%APPDATA%\Qloak`
-(Windows) or `~/.local/share/qloak` (Linux). Set `QLOAK_HOME` to use
-another folder. [The security model](docs/SECURITY.md) lists every rule and
+Data lives in `~/Library/Application Support/Ghost` (Mac), `%APPDATA%\Ghost`
+(Windows) or `~/.local/share/ghost` (Linux). Set `GHOST_HOME` to use
+another folder. On the first start in that folder, Ghost looks beside it for
+data an earlier install of this agent left (found by its own files, not by a
+folder name) and copies it in: settings, memory, trades and keys. Nothing is
+moved; the earlier folder stays exactly as it was, and Ghost tells you once
+where the data came from. You can remove the earlier copy from that notice
+later, with a typed phrase. [The security model](docs/SECURITY.md) lists every rule and
 where it is enforced.
 
 ## What you get
@@ -139,7 +123,8 @@ The [app tour](docs/APPS.md) covers every app.
   against stand-ins.
 - The Windows and Linux builds are made on a Mac and have not been run on a
   real Windows or Linux machine yet. Listening (voice input) is macOS only.
-- The installers are unsigned and there are no automatic updates.
+- Not released yet. When it is, the installers are unsigned and there are no
+  automatic updates.
 
 ## What is in this repository
 
@@ -149,13 +134,14 @@ The [app tour](docs/APPS.md) covers every app.
 | `desktop/` | The desktop: Electron, React and TypeScript. |
 | `shared/contract.ts` | Every call and event between the two, with types. |
 | `docs/` | [Getting started](docs/GETTING-STARTED.md), [app tour](docs/APPS.md), [trading](docs/TRADING.md), [security](docs/SECURITY.md), [phone link](docs/REMOTE.md), [architecture](docs/CONTRACT.md). |
-| `brand/` | Ghost and Qloak marks, app icons, chain and venue logos. |
+| `brand/` | The Q mark, chain, launchpad and venue logos. |
 | `contracts/` | Placeholder interfaces for the EVM vault. Not deployed. |
 
 ## More
 
 - Website, web terminal and phone remote: [qloak-ai.xyz](https://qloak-ai.xyz)
 - Docs: [github.com/Qloak-ai/docs](https://github.com/Qloak-ai/docs)
+- News: [x.com/qloakai](https://x.com/qloakai)
 
 ## License
 
