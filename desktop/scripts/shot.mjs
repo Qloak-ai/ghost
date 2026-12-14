@@ -75,7 +75,7 @@ function backgroundElectron(stock) {
   rmSync(copy, { recursive: true, force: true });
   try { run("/bin/cp", ["-c", "-R", source, copy]); } catch { rmSync(copy, { recursive: true, force: true }); run("/bin/cp", ["-R", source, copy]); }
   run("/usr/bin/plutil", ["-replace", "LSUIElement", "-bool", "YES", join(copy, "Contents", "Info.plist")]);
-  run("/usr/bin/plutil", ["-replace", "CFBundleIdentifier", "-string", "xyz.qloak-ai.mac.capture", join(copy, "Contents", "Info.plist")]);
+  run("/usr/bin/plutil", ["-replace", "CFBundleIdentifier", "-string", "xyz.qloak-ai.ghost.capture", join(copy, "Contents", "Info.plist")]);
   run("/usr/bin/codesign", ["--force", "--deep", "--sign", "-", copy]);
   writeFileSync(stamp, want);
   return exe;

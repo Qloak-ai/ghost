@@ -37,7 +37,7 @@ const DEMO = process.env.GHOST_DEMO === "1";
 const SHOT = process.env.GHOST_SHOT ? (JSON.parse(process.env.GHOST_SHOT) as ShotSpec) : null;
 const DEVTOOLS = process.env.GHOST_DEVTOOLS === "1" && !SHOT;
 // The data folder comes from core/src/paths.js (GHOST_HOME or QLOAK_HOME, then the
-// platform's folder: ~/Library/Application Support/Qloak, %APPDATA%\\Qloak, or ~/.local/share/qloak).
+// platform's folder: ~/Library/Application Support/Ghost, %APPDATA%\\Ghost, or ~/.local/share/ghost).
 const HOME = CORE_HOME;
 
 interface ShotSpec {

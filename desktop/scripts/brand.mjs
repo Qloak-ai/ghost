@@ -9,7 +9,7 @@
  *   - Info.plist: name, identifier, version, icon; the microphone text says what Voice
  *     does, the unused camera and Bluetooth permission texts are removed
  *   - the executable is renamed to Ghost
- *   - the icon is built from assets/app-icon-1024.png (the Ghost tile, from the brand kit)
+ *   - the icon is built from assets/app-icon-1024.png (the Q tile, from the brand kit)
  *   - Electron's sample app (default_app.asar) is replaced by a small starter that opens
  *     the desktop built in this checkout (desktop/dist)
  *   - the runtime switches that let any process drive Electron as a plain Node or attach a
@@ -35,18 +35,18 @@ import { createRequire } from "node:module";
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const require = createRequire(import.meta.url);
 export const NAME = "Ghost";
-// Kept from the Qloak builds: macOS ties the app's privacy grants (microphone) and saved state to this id.
-export const BUNDLE_ID = "xyz.qloak-ai.mac";
+// macOS ties the app's privacy grants (microphone) and saved state to this id.
+export const BUNDLE_ID = "xyz.qloak-ai.ghost";
 const RECIPE = 8; // raise when this script changes what it makes
 const OUT = join(root, "out", NAME + ".app");
-const STAMP = join(OUT, "Contents", "Resources", "qloak-brand.json");
+const STAMP = join(OUT, "Contents", "Resources", "ghost-brand.json");
 
 export const run = (cmd, args) => execFileSync(cmd, args, { stdio: ["ignore", "pipe", "pipe"] }).toString();
 const sha = (file) => createHash("sha256").update(readFileSync(file)).digest("hex").slice(0, 16);
 
-/** The macOS app icon: the Ghost tile on Apple's grid, from the brand kit (brand/build/make.mjs copies it into assets). */
+/** The macOS app icon: the Q tile on Apple's grid, from the brand kit (brand/qloak). */
 export function iconSource() {
-  for (const p of [join(root, "assets", "app-icon-1024.png"), join(root, "..", "brand", "icons", "png", "ghost-1024.png")]) if (existsSync(p)) return p;
+  for (const p of [join(root, "assets", "app-icon-1024.png"), join(root, "..", "brand", "qloak", "icon-1024.png")]) if (existsSync(p)) return p;
   return null;
 }
 
@@ -68,7 +68,7 @@ function wanted() {
  * canvas), so it is used as is; a full-bleed tile is drawn at 824 of 1024 like the system's own.
  */
 export function makeIcns(src, dest) {
-  const work = mkdtempSync(join(tmpdir(), "qloak-icon-"));
+  const work = mkdtempSync(join(tmpdir(), "ghost-icon-"));
   const set = join(work, "icon.iconset");
   mkdirSync(set);
   const padded = join(work, "padded.png");

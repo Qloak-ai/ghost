@@ -68,7 +68,7 @@ function config(appDir, modules) {
         execFileSync("/usr/bin/codesign", ["--verify", "--deep", "--strict", bundle], { stdio: "ignore" });
       }
     },
-    artifactName: "${productName}-${version}-${os}-${arch}.${ext}",
+    artifactName: "${productName}-${os}-${arch}.${ext}", // Ghost-mac-arm64.zip, Ghost-win-x64.exe, Ghost-linux-x86_64.AppImage …
     mac: {
       target: [{ target: "dmg", arch: ["arm64", "x64"] }, { target: "zip", arch: ["arm64", "x64"] }],
       icon: join(desktop, "assets", "ghost.icns"),

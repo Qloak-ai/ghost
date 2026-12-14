@@ -210,7 +210,7 @@ test("ledger: a crash in the middle of a signature burns the leaf and leaks noth
     r = run("keychain", "second");
     assert.equal(r.status, 9, r.stderr);
     assert.equal(r.stdout, "");
-    assert.equal(JSON.parse(JSON.parse(readFileSync(kc, "utf8"))["qloak\u0000qloak.leaf_ledger"])[tid], 2);
+    assert.equal(JSON.parse(JSON.parse(readFileSync(kc, "utf8"))["ghost\u0000ghost.leaf_ledger"])[tid], 2);
     // 3. The next run signs with leaf 2: neither burnt leaf is ever offered again.
     r = run("none", "third");
     assert.equal(r.status, 0, r.stderr);

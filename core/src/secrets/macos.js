@@ -1,6 +1,7 @@
 /**
- * secrets/macos.js — the macOS login Keychain (service "qloak.<name>", account "qloak").
- * This is exactly the store Ghost for Mac has always used, so every key is found where it was left.
+ * secrets/macos.js — the macOS login Keychain (service "<word>.<name>", account "<word>").
+ * The word is this install's store word (secrets/word in the data folder, "ghost" for a new install);
+ * migrate.js copies the items of an earlier install across under it.
  *
  * Writes go through `security -i` on stdin so a secret never appears in a process argument list.
  *
@@ -9,8 +10,7 @@
  */
 import { execFile, spawn } from "node:child_process";
 
-const ACCOUNT = "qloak";
-const SERVICE = "qloak.";
+const WORD = /^[a-z0-9][a-z0-9_-]{0,39}$/;
 
 export function securityBin(env = process.env) {
   return (env.NODE_TEST_CONTEXT && env.GHOST_TEST_SECURITY_BIN) || "/usr/bin/security";
@@ -25,13 +25,15 @@ export function runSecurity(args, bin = securityBin()) {
   });
 }
 
-export function createMacosBackend({ bin = securityBin() } = {}) {
+export function createMacosBackend({ bin = securityBin(), word = "ghost" } = {}) {
+  if (!WORD.test(word)) throw new Error("bad store word");
+  const ACCOUNT = word, SERVICE = word + ".";
   const run = (args) => runSecurity(args, bin);
 
   /** `replace: false` leaves out -U, so the Keychain itself refuses to overwrite an existing item. */
   function put(name, value, { replace = true } = {}) {
     const q = (s) => '"' + s.replace(/\\/g, "\\\\").replace(/"/g, '\\"') + '"';
-    const cmd = `add-generic-password ${replace ? "-U " : ""}-a ${ACCOUNT} -s ${SERVICE}${name} -l ${q("Qloak " + name)} -w ${q(value)}\n`;
+    const cmd = `add-generic-password ${replace ? "-U " : ""}-a ${ACCOUNT} -s ${SERVICE}${name} -l ${q("Ghost " + name)} -w ${q(value)}\n`;
     return new Promise((resolve) => {
       const p = spawn(bin, ["-i"], { stdio: ["pipe", "ignore", "ignore"] });
       p.on("error", () => resolve(false));

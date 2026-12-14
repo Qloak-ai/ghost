@@ -16,24 +16,24 @@ import { modeCheck } from "../src/sys/index.js";
 import { ttsEngine, ttsEngineLabel, sapiScript, systemSpeakToWav, playerCommand, createSystemPlayer, canListen, LISTEN_ONLY_MAC, installHint } from "../src/voice/system.js";
 import { createMac, MAC_ONLY } from "../src/agent/mac.js";
 
-test("data folder: macOS as always, %APPDATA%\\Qloak on Windows, XDG on Linux", () => {
-  assert.equal(defaultHome({ platform: "darwin", home: "/Users/you" }), "/Users/you/Library/Application Support/Qloak");
-  assert.equal(defaultHome({ platform: "win32", env: { APPDATA: "C:\\Users\\a\\AppData\\Roaming" }, home: "C:\\Users\\a" }), "C:\\Users\\a\\AppData\\Roaming\\Qloak");
-  assert.equal(defaultHome({ platform: "win32", env: {}, home: "C:\\Users\\a" }), "C:\\Users\\a\\AppData\\Roaming\\Qloak");
-  assert.equal(defaultHome({ platform: "linux", env: {}, home: "/home/a" }), "/home/a/.local/share/qloak");
-  assert.equal(defaultHome({ platform: "linux", env: { XDG_DATA_HOME: "/data/x" }, home: "/home/a" }), "/data/x/qloak");
-  assert.equal(defaultHome({ platform: "linux", env: { XDG_DATA_HOME: "relative" }, home: "/home/a" }), "/home/a/.local/share/qloak", "a relative XDG path is ignored, as the spec says");
+test("data folder: Application Support on macOS, %APPDATA%\\Ghost on Windows, XDG on Linux", () => {
+  assert.equal(defaultHome({ platform: "darwin", home: "/Users/you" }), "/Users/you/Library/Application Support/Ghost");
+  assert.equal(defaultHome({ platform: "win32", env: { APPDATA: "C:\\Users\\a\\AppData\\Roaming" }, home: "C:\\Users\\a" }), "C:\\Users\\a\\AppData\\Roaming\\Ghost");
+  assert.equal(defaultHome({ platform: "win32", env: {}, home: "C:\\Users\\a" }), "C:\\Users\\a\\AppData\\Roaming\\Ghost");
+  assert.equal(defaultHome({ platform: "linux", env: {}, home: "/home/a" }), "/home/a/.local/share/ghost");
+  assert.equal(defaultHome({ platform: "linux", env: { XDG_DATA_HOME: "/data/x" }, home: "/home/a" }), "/data/x/ghost");
+  assert.equal(defaultHome({ platform: "linux", env: { XDG_DATA_HOME: "relative" }, home: "/home/a" }), "/home/a/.local/share/ghost", "a relative XDG path is ignored, as the spec says");
 });
 
 test("socket: a Unix socket in the data folder, a per-folder named pipe on Windows", () => {
-  const p = socketPath("C:\\Users\\a\\AppData\\Roaming\\Qloak", { platform: "win32" });
-  assert.match(p, /^\\\\\.\\pipe\\qloak-[0-9a-f]{12}$/);
-  assert.equal(p, pipePath("C:\\Users\\a\\AppData\\Roaming\\Qloak"));
-  assert.notEqual(p, pipePath("C:\\Users\\b\\AppData\\Roaming\\Qloak"), "one pipe per data folder");
+  const p = socketPath("C:\\Users\\a\\AppData\\Roaming\\Ghost", { platform: "win32" });
+  assert.match(p, /^\\\\\.\\pipe\\ghost-[0-9a-f]{12}$/);
+  assert.equal(p, pipePath("C:\\Users\\a\\AppData\\Roaming\\Ghost"));
+  assert.notEqual(p, pipePath("C:\\Users\\b\\AppData\\Roaming\\Ghost"), "one pipe per data folder");
   assert.equal(isPipe(p), true);
-  assert.equal(isPipe("/home/a/.local/share/qloak/qloak.sock"), false);
-  assert.equal(socketPath("/home/a/.local/share/qloak", { platform: "linux" }), "/home/a/.local/share/qloak/qloak.sock");
-  assert.match(socketPath("/" + "x".repeat(120), { platform: "linux", mkdir: false }), /qloak-[0-9a-f]{12}\/s$/, "too long for sun_path: a short hashed folder");
+  assert.equal(isPipe("/home/a/.local/share/ghost/ghost.sock"), false);
+  assert.equal(socketPath("/home/a/.local/share/ghost", { platform: "linux" }), "/home/a/.local/share/ghost/ghost.sock");
+  assert.match(socketPath("/" + "x".repeat(120), { platform: "linux", mkdir: false }), /ghost-[0-9a-f]{12}\/s$/, "too long for sun_path: a short hashed folder");
   assert.equal(typeof PATHS.sock, "string");
 });
 
@@ -77,9 +77,9 @@ test("open ports: lsof on macOS, netstat on Windows, /proc on Linux, and 'not ch
 });
 
 test("file-mode checks: real on Unix, 'n/a on Windows' and soft there, never a failure", () => {
-  const w = modeCheck("db", "Database owner-only", "C:\\x\\qloak.db", "600", { platform: "win32" });
+  const w = modeCheck("db", "Database owner-only", "C:\\x\\ghost.db", "600", { platform: "win32" });
   assert.deepEqual(w, { id: "db", label: "Database owner-only", ok: true, soft: true, detail: "n/a on Windows" });
-  assert.equal(modeCheck("socket", "Pipe", "\\\\.\\pipe\\qloak-abc", "600", { platform: "linux" }).detail, "n/a on Windows");
+  assert.equal(modeCheck("socket", "Pipe", "\\\\.\\pipe\\ghost-abc", "600", { platform: "linux" }).detail, "n/a on Windows");
   assert.deepEqual(modeCheck("db", "Database owner-only", "/x", "600", { platform: "linux", read: () => "644" }), { id: "db", label: "Database owner-only", ok: false, detail: "644" });
   assert.equal(modeCheck("db", "Database owner-only", "/x", "600", { platform: "linux", read: () => "600" }).ok, true);
 });

@@ -9,7 +9,7 @@ have what you need.
 | | |
 | --- | --- |
 | A Mac | Built and tested on macOS 26 on an Intel Mac. Apple silicon should work and has not been checked. |
-| Node.js 24 or newer | Only to build from source: [nodejs.org](https://nodejs.org) or `nvm install 24`. The downloaded app brings its own. |
+| Node.js 24 or newer | Only to build from source: [nodejs.org](https://nodejs.org) or `nvm install 24`. The app, once released, brings its own. |
 | An Anthropic or OpenRouter key | For the chat agent. The Feed, the paper trader and the sims run without it. |
 | Optional | A paid Solana RPC address, your own Elysium or BNB Chain RPC address, a market data key, an X key, a Telegram bot token. See [Keys](../README.md#keys). |
 
@@ -17,19 +17,17 @@ Voice needs two more things, covered in step 7.
 
 ## 2. Install and look around
 
-**The quick way: download the app.** From the
-[Mac app page in the Qloak docs](https://qloak-ai.xyz/docs/mac-app), get
-`Ghost-mac-arm64.zip` (Apple silicon) or `Ghost-mac-x64.zip` (Intel). Unzip
-it, drag **Ghost.app** into **Applications**, and the first time right-click
-it and choose **Open** (it is not notarized by Apple yet; or run
-`xattr -dr com.apple.quarantine /Applications/Ghost.app` in Terminal). It
-needs no Node.js. Skip to step 4.
+**The app is coming soon.** There is no download yet. When it ships, the Mac
+files are `Ghost-mac-arm64.zip` (Apple silicon) and `Ghost-mac-x64.zip`
+(Intel): unzip, drag **Ghost.app** into **Applications**, and the first time
+right-click it and choose **Open** (it is not notarized by Apple yet). Until
+then, run it from source:
 
 **From source** (Node.js 24 needed):
 
 ```bash
-git clone https://github.com/Qloak-ai/ghost.git qloak
-cd qloak
+git clone https://github.com/Qloak-ai/ghost.git
+cd ghost
 npm install
 npm run demo
 ```
@@ -223,8 +221,8 @@ npm run agent -- status
 
 | What you see | What to do |
 | --- | --- |
-| The strip says the link is down | The agent did not start. Run `npm run agent -- status`, then look at the newest file in `~/Library/Application Support/Qloak/logs`. |
-| "Qloak is not built here" on opening the app | The folder moved or was never built. In the folder: `npm install`, then `npm run app`. |
+| The strip says the link is down | The agent did not start. Run `npm run agent -- status`, then look at the newest file in `~/Library/Application Support/Ghost/logs`. |
+| "Ghost is not built here" on opening the app | The folder moved or was never built. In the folder: `npm install`, then `npm run app`. |
 | The RPC lag lamp is amber or red | The trader's feed is behind the chain. On Solana, add a paid RPC as `rpc_url` in Keys. On BNB Chain the public nodes are tried in turn; your own `bsc_rpc_url` is asked when they all fail. |
 | The Feed shows stale relay data, or none | Lists keep their last copy for up to 10 minutes and the app tries again by itself. Check your connection, and Settings → Trading → Market data if you set a relay of your own. |
 | The orb says it has no model key | Add an Anthropic or OpenRouter key in Keys. |

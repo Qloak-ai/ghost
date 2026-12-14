@@ -760,3 +760,8 @@ select.input { padding-right: 4px; }
 .strip .trader-sw { background: none; border: 0; padding: 0 2px; color: inherit; cursor: pointer; text-align: left; font: inherit; }
 .strip .gs .chain-pick > button { height: 24px; }
 .welcome-card .go-sub { font: 500 12px/1 var(--f-ui); letter-spacing: 0; text-transform: none; opacity: 0.78; white-space: nowrap; }
+
+/* the one-time notice after data was copied from an earlier install (os/EarlierNotice.tsx) */
+.earlier-notice { position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 50; max-width: 620px; display: flex; gap: 14px; align-items: center; padding: 12px 14px; background: var(--panel, var(--bg)); color: var(--text); border: 1px solid var(--rule, rgba(128,128,128,.35)); border-radius: 4px; font-size: 12.5px; line-height: 1.5; }
+.earlier-notice .mono { font-family: var(--f-mono, monospace); word-break: break-all; }
+.earlier-actions { display: flex; flex-direction: column; gap: 6px; flex: none; }

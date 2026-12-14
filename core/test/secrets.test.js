@@ -83,7 +83,7 @@ test("linux keyring: secret-tool with the secret on stdin; a create refuses even
       const b = createSecretToolBackend({ home, bin: FAKE_ST });
       assert.equal(await b.put("master_seed", SECRET, { replace: false }), true);
       assert.equal(await b.get("master_seed"), SECRET);
-      assert.equal(JSON.parse(readFileSync(kr, "utf8"))["service\u0000qloak.master_seed\u0000account\u0000qloak"], SECRET, "same names as the Keychain");
+      assert.equal(JSON.parse(readFileSync(kr, "utf8"))["service\u0000ghost.master_seed\u0000account\u0000ghost"], SECRET, "same names as the Keychain");
       assert.equal(await b.put("master_seed", "zoo", { replace: false }), false);
       // Locked keyring: a lookup finds nothing, but the marker still refuses the create.
       process.env.FAKE_SECRET_TOOL_LOCKED = "1";
@@ -92,7 +92,7 @@ test("linux keyring: secret-tool with the secret on stdin; a create refuses even
       delete process.env.FAKE_SECRET_TOOL_LOCKED;
       assert.equal(await b.get("master_seed"), SECRET);
       // An item already in the keyring (made by another install) also refuses a create.
-      const s = JSON.parse(readFileSync(kr, "utf8")); s["service\u0000qloak.totp\u0000account\u0000qloak"] = "abc"; writeFileSync(kr, JSON.stringify(s));
+      const s = JSON.parse(readFileSync(kr, "utf8")); s["service\u0000ghost.totp\u0000account\u0000ghost"] = "abc"; writeFileSync(kr, JSON.stringify(s));
       assert.equal(await b.put("totp", "def", { replace: false }), false);
       assert.equal(await b.get("totp"), "abc");
       await b.del("master_seed");

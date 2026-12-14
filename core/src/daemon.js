@@ -6,7 +6,11 @@
  * Modules live in src/<name>/index.js and export `async function register(ctx)`
  * (optionally returning { start(), stop() }). ctx is described in docs/CONTRACT.md.
  */
+import { existsSync } from "node:fs";
+import { join } from "node:path";
 import { ensureHome, PATHS } from "./paths.js";
+import { migrate, storeKind, writeWord, STORE_WORD } from "./migrate.js";
+import { make as makeSecretStore } from "./secrets/index.js";
 import * as hooks from "./hooks.js";
 import { openDb } from "./db.js";
 import { createBus, createRpcServer, loadOrCreateToken, RpcError } from "./rpc.js";
@@ -22,7 +26,21 @@ const MODULES = ["sys", "llm", "memory", "intel", "engine", "market", "funded", 
 export async function startDaemon({ quiet = false, modules = MODULES } = {}) {
   const early = [];
   await hooks.beforeStart({ log: (m) => early.push(m) });
+  // First run in the default data folder: copy an earlier install found beside it (migrate.js). Never when
+  // GHOST_HOME/QLOAK_HOME points somewhere else (tests, scratch folders).
+  if (!process.env.GHOST_HOME && !process.env.QLOAK_HOME && !process.env.QLOAK_SECRET_BACKEND && process.env.GHOST_KEYCHAIN !== "memory") {
+    try {
+      await migrate({
+        home: PATHS.home,
+        kind: (dir) => storeKind(dir),
+        backendFor: (word, kind) => makeSecretStore(kind, { home: PATHS.home, word }),
+        names: keys.STORED_NAMES,
+        log: (m) => early.push(m),
+      });
+    } catch (e) { early.push("earlier install not copied: " + (e?.message || e)); }
+  }
   ensureHome();
+  if (!existsSync(join(PATHS.home, "secrets", "word"))) { try { writeWord(PATHS.home, STORE_WORD); } catch { /* read-only home */ } }
   const bus = createBus();
   const log = createLog(PATHS.logs, bus, { quiet });
   for (const m of early) log(m);

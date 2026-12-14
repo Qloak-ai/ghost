@@ -108,7 +108,7 @@ async function main() {
   for (const a of ARCHES) if (!["arm64", "x64"].includes(a)) throw new Error("--arch is arm64 or x64");
   if (process.platform !== "darwin") throw new Error("the Mac app is packaged on macOS only");
   mkdirSync(OUT_DIR, { recursive: true });
-  const work = mkdtempSync(join(tmpdir(), "qloak-release-"));
+  const work = mkdtempSync(join(tmpdir(), "ghost-release-"));
   try {
     const dist = join(work, "dist");
     console.log("Building the desktop into " + dist);

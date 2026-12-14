@@ -569,6 +569,16 @@ export interface SysStatus {
 }
 
 /** Where keys live on this computer: macOS Keychain, Windows DPAPI files, a Linux keyring, or a passphrase file. */
+/** Data copied from an earlier install on the first run in a new data folder (core/src/migrate.js). */
+export interface MigrationInfo {
+  copied: boolean;
+  from?: string;
+  at?: number;
+  notice?: "pending" | "seen";
+  earlier?: "kept" | "removed" | "gone";
+  store?: { kind: string | null; failed: string[] };
+}
+
 export interface SecretStoreInfo {
   backend: string; label: string; store: string; ok: boolean;
   locked?: boolean; needsPassphrase?: boolean; reason?: string;
@@ -582,6 +592,9 @@ export interface Rpc {
   "sys.security": [{}, SecurityReport];
   "sys.ping": [{}, { pong: number }];
   "sys.secrets.status": [{}, SecretStoreInfo];
+  "sys.migration.status": [{}, MigrationInfo];
+  "sys.migration.dismiss": [{}, MigrationInfo];
+  "sys.migration.removeEarlier": [{ confirm: string }, MigrationInfo]; // confirm === "REMOVE EARLIER COPY"
   "sys.secrets.unlock": [{ passphrase: string }, SecretStoreInfo & { ok: boolean }];
   "sys.methods": [{}, string[]];
   "sys.config.get": [{ ns?: string }, Record<string, unknown>];

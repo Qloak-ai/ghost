@@ -25,6 +25,7 @@ import { markDay, markNight } from "./brand.ts";
 import { StarRule } from "../ui/kit.tsx";
 import { prefs } from "../lib/live.ts";
 import { MOD, ALT } from "./platform.ts";
+import { EarlierNotice } from "./EarlierNotice.tsx";
 
 interface Item { space: SpaceId; win: Win; z: number; shown: boolean; key: number }
 
@@ -88,6 +89,7 @@ export function Desktop() {
         </Window>
       ))}
       <SnapPreview />
+      <EarlierNotice />
     </main>
   );
 }

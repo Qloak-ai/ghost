@@ -3,7 +3,7 @@
  * only caller; it adds the rules (which names exist, never-overwrite creates, the read cache, the
  * old-name copy on the Mac) on top of a backend:
  *
- *   macos        the login Keychain, exactly as Qloak for Mac always did   (secrets/macos.js)
+ *   macos        the login Keychain                                          (secrets/macos.js)
  *   windows      DPAPI-sealed files for the signed-in user                   (secrets/windows.js)
  *   secret-tool  the desktop keyring through libsecret, on Linux              (secrets/linux.js)
  *   file         AES-256-GCM files under a passphrase, on Linux without one   (secrets/file.js)
@@ -22,14 +22,16 @@ import { createMacosBackend } from "./macos.js";
 import { createWindowsBackend } from "./windows.js";
 import { createSecretToolBackend, secretToolWorks, secretToolBin } from "./linux.js";
 import { createFileBackend } from "./file.js";
+import { storeWord } from "../migrate.js";
 
 export const BACKENDS = ["macos", "windows", "secret-tool", "file"];
 
-function make(id, { home, env }) {
-  if (id === "macos") return createMacosBackend();
-  if (id === "windows") return createWindowsBackend({ home });
-  if (id === "secret-tool") return createSecretToolBackend({ home, bin: secretToolBin(env) });
-  if (id === "file") return createFileBackend({ home, passphrase: env.QLOAK_SECRET_PASSPHRASE || "" });
+/** A backend of one kind. `word` is the store word: secrets/word in the data folder, "ghost" for a new install. */
+export function make(id, { home, env = process.env, word = storeWord(home) }) {
+  if (id === "macos") return createMacosBackend({ word });
+  if (id === "windows") return createWindowsBackend({ home, word });
+  if (id === "secret-tool") return createSecretToolBackend({ home, bin: secretToolBin(env), word });
+  if (id === "file") return createFileBackend({ home, passphrase: env.QLOAK_SECRET_PASSPHRASE || "", word });
   throw new Error("unknown secret backend: " + id);
 }
 

@@ -90,7 +90,7 @@ test("vad: the bar is higher while Ghost is speaking", () => {
 test("wake word: forms Whisper really produces, and near misses", () => {
   assert.deepEqual(wake("Qloak, what is the portfolio?"), { woke: true, rest: "What is the portfolio?" });
   assert.deepEqual(wake("Hey Qloak what's the balance"), { woke: true, rest: "What's the balance" });
-  assert.equal(wake("Hey ever leaf open the feed").rest, "Open the feed");
+  assert.equal(wake("Hey cloak open the feed").rest, "Open the feed");
   assert.equal(wake("okay Qloak").woke, true);
   assert.equal(wake("okay Qloak").rest, "");
   assert.equal(wake("Qloak.").woke, true);

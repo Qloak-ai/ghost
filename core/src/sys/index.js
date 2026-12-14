@@ -9,6 +9,9 @@ import { afterConfig } from "../hooks.js";
 import { openPorts } from "./ports.js";
 import { isPipe } from "../paths.js";
 import { osName } from "../platform.js";
+import { readRecord, dismissNotice, removeEarlier } from "../migrate.js";
+import { STORED_NAMES } from "../keychain.js";
+import { make as makeSecretStore } from "../secrets/index.js";
 
 const mode = (p) => { try { return (statSync(p).mode & 0o777).toString(8).padStart(3, "0"); } catch { return null; } };
 
@@ -132,6 +135,31 @@ export async function register(ctx) {
   });
 
   rpc.handle("sys.ping", () => ({ pong: Date.now() }));
+
+  /** Data copied from an earlier install on the first run (migrate.js): where from, and whether the notice was seen. */
+  const migration = () => {
+    const r = readRecord(paths.home);
+    return r ? { copied: true, from: r.from, at: r.at, notice: r.notice, earlier: r.earlier, store: { kind: r.store?.kind ?? null, failed: r.store?.failed ?? [] } } : { copied: false };
+  };
+  rpc.handle("sys.migration.status", () => migration());
+  rpc.handle("sys.migration.dismiss", (_p, meta) => {
+    requireMac(meta, "Closing the notice");
+    dismissNotice(paths.home);
+    return migration();
+  });
+  /** Remove the earlier folder the data was copied from. Only at this computer, only with the typed phrase. */
+  rpc.handle("sys.migration.removeEarlier", async ({ confirm } = {}, meta) => {
+    requireMac(meta, "Removing the earlier folder");
+    if (confirm !== "REMOVE EARLIER COPY") throw new RpcError("E_BAD_REQUEST", "Type REMOVE EARLIER COPY to remove it.");
+    const r = readRecord(paths.home);
+    if (!r) throw new RpcError("E_NOT_READY", "No data was copied from an earlier install.");
+    try {
+      await removeEarlier(paths.home, { backendFor: (word) => makeSecretStore(r.store?.kind, { home: paths.home, word }), names: STORED_NAMES });
+    } catch (e) { throw new RpcError("E_CONFLICT", e.message); }
+    dismissNotice(paths.home);
+    log?.("removed the earlier install's folder at the owner's request");
+    return migration();
+  });
 
   /**
    * Stop the daemon gracefully (the desktop app calls this on a full Quit). Only the owner at the Mac:

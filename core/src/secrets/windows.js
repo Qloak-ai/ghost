@@ -2,7 +2,7 @@
  * secrets/windows.js — secrets on Windows, sealed with DPAPI for the signed-in user.
  *
  * Each secret is one file in <data folder>\secrets\<name>.dpapi holding what
- * ProtectedData.Protect(value, "qloak.<name>", CurrentUser) returned: only this Windows user, on
+ * ProtectedData.Protect(value, "<word>.<name>", CurrentUser) (the word: secrets/word, "ghost" for a new install) returned: only this Windows user, on
  * this machine, can open it. The sealing runs in Windows PowerShell; the script goes in as
  * -EncodedCommand and holds no secret, and the value itself travels on stdin (base64), never in a
  * process argument. Files are written by blobs.js: a create refuses an existing file atomically.
@@ -22,24 +22,25 @@ export function powershellBin(env = process.env) {
 }
 
 /** The script for one Protect/Unprotect. `name` is one of the fixed secret names (checked by keychain.js). */
-export function dpapiScript(op, name) {
+export function dpapiScript(op, name, word = "ghost") {
   if (!/^[a-z0-9_]+$/.test(name)) throw new Error("bad secret name");
+  if (!/^[a-z0-9][a-z0-9_-]{0,39}$/.test(word)) throw new Error("bad store word");
   return [
     "$ErrorActionPreference = 'Stop'",
     "Add-Type -AssemblyName System.Security",
     "$in = [Convert]::FromBase64String([Console]::In.ReadToEnd().Trim())",
-    `$e = [Text.Encoding]::UTF8.GetBytes('qloak.${name}')`,
+    `$e = [Text.Encoding]::UTF8.GetBytes('${word}.${name}')`,
     `$o = [System.Security.Cryptography.ProtectedData]::${op === "protect" ? "Protect" : "Unprotect"}($in, $e, [System.Security.Cryptography.DataProtectionScope]::CurrentUser)`,
     "[Console]::Out.Write([Convert]::ToBase64String($o))",
   ].join("\n");
 }
 
 /** Bytes in on stdin, base64 out on stdout. → Buffer, or null when PowerShell failed. */
-function dpapi(bin, op, name, bytes) {
+function dpapi(bin, op, name, bytes, word) {
   return new Promise((resolve) => {
     let out = "";
     let child;
-    try { child = spawn(bin, powershellArgs(dpapiScript(op, name)), { stdio: ["pipe", "pipe", "ignore"], windowsHide: true }); }
+    try { child = spawn(bin, powershellArgs(dpapiScript(op, name, word)), { stdio: ["pipe", "pipe", "ignore"], windowsHide: true }); }
     catch { return resolve(null); }
     const timer = setTimeout(() => { try { child.kill(); } catch { /* */ } }, 20_000);
     child.stdout.on("data", (d) => { out += d; });
@@ -50,7 +51,7 @@ function dpapi(bin, op, name, bytes) {
   });
 }
 
-export function createWindowsBackend({ home, bin = powershellBin() }) {
+export function createWindowsBackend({ home, bin = powershellBin(), word = "ghost" }) {
   const blobs = createBlobs(join(home, "secrets"), ".dpapi");
   return {
     id: "windows",
@@ -59,12 +60,12 @@ export function createWindowsBackend({ home, bin = powershellBin() }) {
     async get(name) {
       const sealed = blobs.read(name);
       if (!sealed) return null;
-      const plain = await dpapi(bin, "unprotect", name, sealed);
+      const plain = await dpapi(bin, "unprotect", name, sealed, word);
       return plain ? plain.toString("utf8") : null;
     },
     async put(name, value, { replace = true } = {}) {
       if (!replace && blobs.exists(name)) return false;
-      const sealed = await dpapi(bin, "protect", name, Buffer.from(String(value), "utf8"));
+      const sealed = await dpapi(bin, "protect", name, Buffer.from(String(value), "utf8"), word);
       if (!sealed) return false;
       return blobs.write(name, sealed, { replace });
     },

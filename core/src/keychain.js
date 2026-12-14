@@ -1,7 +1,7 @@
 /**
  * keychain.js — where keys and secrets are kept: never in files in the clear, never in the
  * database. The storage itself is per platform (secrets/index.js): the macOS login Keychain
- * (service "qloak.<name>", account "qloak"), DPAPI on Windows, the desktop keyring or a
+ * (service "<word>.<name>", account "<word>"; the word is "ghost" for a new install), DPAPI on Windows, the desktop keyring or a
  * passphrase-encrypted file store on Linux. This module keeps the rules that are the same on all
  * of them: which names exist, the read cache and never-overwrite creates. The two market data keys
  * are stored under fixed item names (fixed-names.js), the names they have always had.
@@ -53,6 +53,9 @@ export const SECRET_NAMES = [
   "leaf_seed", // the Qloak Vault's 24-word phrase (core/src/leaf); shown only by leaf.phrase.reveal on the Mac
   "leaf_ledger", // the Keychain copy of the leaf ledger: the next free leaf of every tree (core/src/leaf/ledger.js)
 ];
+
+/** Every item name as it is stored (what a first-run copy from an earlier install looks for). */
+export const STORED_NAMES = [...KEY_NAMES, ...SECRET_NAMES].map(nameToFixed);
 
 const memory = process.env.GHOST_KEYCHAIN === "memory" ? new Map() : null;
 if (memory) {

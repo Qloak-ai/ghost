@@ -18,7 +18,6 @@ import { existsSync, readFileSync } from "node:fs";
 import { randomBytes, scryptSync, createCipheriv, createDecipheriv, createHash } from "node:crypto";
 import { createBlobs } from "./blobs.js";
 
-const CHECK = "qloak secret store v1";
 export const NO_PASSPHRASE = "The secret store is locked: set QLOAK_SECRET_PASSPHRASE or run `ghost unlock` first. Nothing was stored.";
 
 function seal(key, aad, plain) {
@@ -42,7 +41,10 @@ function open(key, aad, bytes) {
  * `cost` is scrypt's N (2^15 by default: about a tenth of a second, once per run; the key is kept
  * in memory after that). Tests pass a smaller one.
  */
-export function createFileBackend({ home, passphrase = process.env.QLOAK_SECRET_PASSPHRASE || "", cost = 2 ** 15 }) {
+export function createFileBackend({ home, passphrase = process.env.QLOAK_SECRET_PASSPHRASE || "", cost = 2 ** 15, word = "ghost" }) {
+  if (!/^[a-z0-9][a-z0-9_-]{0,39}$/.test(word)) throw new Error("bad store word");
+  // The check value and each secret's associated data carry the store word (secrets/word; "ghost" for a new install).
+  const CHECK = word + " secret store v1";
   const dir = join(home, "secrets");
   const blobs = createBlobs(dir, ".enc");
   const meta = createBlobs(dir, "");
@@ -80,13 +82,13 @@ export function createFileBackend({ home, passphrase = process.env.QLOAK_SECRET_
       if (!bytes) return null;
       const k = unlock();
       if (!k) return null;
-      try { return open(k, "qloak." + name, bytes); } catch { return null; }
+      try { return open(k, word + "." + name, bytes); } catch { return null; }
     },
     async put(name, value, { replace = true } = {}) {
       if (!replace && blobs.exists(name)) return false;
       const k = unlock();
       if (!k) throw new Error(problem === "wrong passphrase" ? "The secret store passphrase is wrong. Nothing was stored." : NO_PASSPHRASE);
-      return blobs.write(name, seal(k, "qloak." + name, String(value)), { replace });
+      return blobs.write(name, seal(k, word + "." + name, String(value)), { replace });
     },
     async del(name) { return blobs.del(name); },
     exists: async (name) => blobs.exists(name),
