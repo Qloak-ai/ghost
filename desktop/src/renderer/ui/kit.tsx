@@ -1,5 +1,5 @@
 /** kit.tsx — the small parts every app is built from, in the website's look (see styles.css and brand/README.md). */
-import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { useCell } from "../lib/store.ts";
 import { link } from "../lib/live.ts";
 import { Icon } from "./icons.tsx";
@@ -246,28 +246,14 @@ export function Star({ size = 10, className, title }: { size?: number; className
 }
 export const Seed = Star;
 
-const veinD = (v: readonly (number | string)[]) => `M${v[1]} ${v[2]}${v[5]}`;
-const LIT = MARK.tips[MARK.lit];
-
-/** The Qloak leaf, flat, in the current colour: veins cut through to the ground, the next key lit (vault light with `lit`). */
+/** The Q mark, flat, in the current colour: eight arcs of one ring and the tail; one arc in the vault light with `lit`. */
 export function Mark({ size = 24, className, lit }: { size?: number; className?: string; lit?: boolean }) {
-  const id = "mk" + useId().replace(/[^a-zA-Z0-9]/g, "");
-  const w = MARK.veinWidths;
   return (
     <svg className={className} width={size} height={size} viewBox={MARK.viewBox} aria-hidden style={{ flex: "none", display: "block" }}>
-      <defs>
-        <mask id={id} maskUnits="userSpaceOnUse" x="-40" y="-20" width="1100" height="1100">
-          <rect x="-40" y="-20" width="1100" height="1100" fill="#fff" />
-          {MARK.veins.map((v, i) => <path key={i} d={veinD(v)} fill="none" stroke="#000" strokeWidth={w[v[0] as number]} strokeLinecap="round" />)}
-          {MARK.nodes.map(([lv, x, y], i) => (lv === 0 ? null : <circle key={i} cx={x} cy={y} r={lv === 3 ? w[3] * 1.5 : w[lv] * 0.95} fill="#000" />))}
-          <circle cx={LIT[0]} cy={LIT[1]} r={w[3] * 3.4} fill="#000" />
-        </mask>
-      </defs>
-      <g mask={`url(#${id})`}>
-        <path d={MARK.outline} fill="currentColor" />
-        <path d={MARK.stem} fill="none" stroke="currentColor" strokeWidth={w[0] + 4} strokeLinecap="round" />
+      <g fill="none" strokeWidth={MARK.width}>
+        {MARK.arcs.map((d, i) => <path key={i} d={d} stroke={lit && i === MARK.lit ? "var(--el-gold)" : "currentColor"} />)}
+        <path d={MARK.tail} stroke="currentColor" strokeLinecap="square" />
       </g>
-      <circle cx={LIT[0]} cy={LIT[1]} r={w[3] * 2.1} fill={lit ? "var(--el-gold)" : "currentColor"} />
     </svg>
   );
 }

@@ -1,4 +1,4 @@
-/** brand.ts — Ghost's brand images, bundled from desktop/assets (made by brand/build/make.mjs). */
+/** brand.ts — Ghost's brand images, bundled from desktop/assets (the Q mark from brand/qloak). */
 /** The Ghost tile (the leaf on a key cell) for light grounds (day) and for dark grounds (night). */
 export const markDay = new URL("../../../assets/ghost-mark-day-256.png", import.meta.url).href;
 export const markNight = new URL("../../../assets/ghost-mark-night-256.png", import.meta.url).href;

@@ -6,6 +6,7 @@
  * visibly when an approval is pending, and hovering opens its mind: the live
  * thought stream, vitals, approvals, and a line to talk to it (chat.send via "orb").
  */
+import { MARK as MARK_GEOMETRY } from "../ui/markGeometry.ts";
 import { useEffect, useRef, useState } from "react";
 import type { AgentState, ChatMessage, Ref, ToolCall } from "../../../../shared/contract.ts";
 import { Cell, useCell } from "../lib/store.ts";
@@ -51,18 +52,20 @@ function rsq(g: CanvasRenderingContext2D, cx: number, cy: number, h: number, r =
   g.beginPath();
   g.roundRect(cx - h, cy - h, h * 2, h * 2, Math.min(r * 0.5, h * 0.3));
 }
-/** The leaf of the mark (outline and stem, from the brand kit's mark.json), radius r, centred on the origin. */
-const MARK_OUTLINE = typeof Path2D === "function" ? new Path2D("M500.0 722.0C495.7 722.0 493.0 729.3 487.0 716.0C481.0 702.7 479.0 668.2 464.1 642.4C449.2 616.6 426.5 588.3 397.7 561.3C368.9 534.2 327.3 504.3 291.2 480.2C255.2 456.1 216.4 435.5 181.2 416.7C145.9 397.9 97.9 384.4 79.7 367.3C61.5 350.2 61.9 334.6 72.0 313.9C82.2 293.2 113.8 262.7 140.7 243.2C167.5 223.6 202.4 211.9 233.2 196.4C264.1 180.9 300.1 159.4 325.8 150.1C351.5 140.9 365.3 139.5 387.4 140.8C409.6 142.2 440.0 146.6 458.7 158.1C477.5 169.5 486.2 209.6 500.0 209.6C513.8 209.6 522.5 169.5 541.3 158.1C560.0 146.6 590.4 142.2 612.6 140.8C634.7 139.5 648.5 140.9 674.2 150.1C699.9 159.4 735.9 180.9 766.8 196.4C797.6 211.9 832.5 223.6 859.3 243.2C886.2 262.7 917.8 293.2 928.0 313.9C938.1 334.6 938.5 350.2 920.3 367.3C902.1 384.4 854.1 397.9 818.8 416.7C783.6 435.5 744.8 456.1 708.8 480.2C672.7 504.3 631.1 534.2 602.3 561.3C573.5 588.3 550.8 616.6 535.9 642.4C521.0 668.2 519.0 702.7 513.0 716.0C507.0 729.3 504.3 722.0 500.0 722.0Z") : null;
-const MARK_STEM = typeof Path2D === "function" ? new Path2D("M522.0 895.0C519.3 881.7 509.7 843.5 506.0 815.0C502.3 786.5 501.0 739.2 500.0 724.0") : null;
-function star(g: CanvasRenderingContext2D, r: number) {
-  if (!MARK_OUTLINE || !MARK_STEM) return;
-  const k = r / 430;
+/** The Q mark (brand/qloak/mark.svg), radius r, centred on the origin; the lit arc in `lit` when given. */
+const Q_ARCS = typeof Path2D === "function" ? MARK_GEOMETRY.arcs.map((d) => new Path2D(d)) : [];
+const Q_TAIL = typeof Path2D === "function" ? new Path2D(MARK_GEOMETRY.tail) : null;
+function star(g: CanvasRenderingContext2D, r: number, lit?: string) {
+  if (!Q_TAIL) return;
+  const k = r / 400;
+  const ink = g.fillStyle as string;
   g.save();
   g.scale(k, k);
-  g.translate(-500, -518);
-  g.fill(MARK_OUTLINE);
-  g.lineWidth = 58; g.lineCap = "round"; g.strokeStyle = g.fillStyle as string;
-  g.stroke(MARK_STEM);
+  g.translate(-500, -500);
+  g.lineWidth = MARK_GEOMETRY.width;
+  Q_ARCS.forEach((p, i) => { g.strokeStyle = lit && i === MARK_GEOMETRY.lit ? lit : ink; g.stroke(p); });
+  g.strokeStyle = ink; g.lineCap = "square";
+  g.stroke(Q_TAIL);
   g.restore();
 }
 const reduceMotion = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -134,15 +137,14 @@ function useOrbCanvas(cv: React.RefObject<HTMLCanvasElement | null>, getState: (
       g.fillStyle = err ? "#ad291c" : TILE;
       rsq(g, cx, cy, H, 6); g.fill();
       g.strokeStyle = "rgba(232,236,235,0.28)"; g.lineWidth = 1; rsq(g, cx, cy, H - 0.5, 6); g.stroke();
-      // the mark: the leaf, swaying while the agent thinks, beating while it acts; its next key lit
+      // the mark: the Q, swaying while the agent thinks, beating while it acts; its next key lit
       const beat = still ? 0 : (s === "acting" || s === "trading" ? Math.sin(t * 9) * 0.9 : s === "thinking" ? Math.sin(t * 3) * 0.5 : 0);
       g.save();
       g.translate(cx, cy);
       if (!still && s === "thinking") g.rotate(Math.sin(t * 1.6) * 0.22);
       g.fillStyle = MARK;
       const lr = H * 0.62 + beat;
-      star(g, lr);
-      if (!err) { const k = lr / 430; g.fillStyle = LIT; g.beginPath(); g.arc((655.4 - 500) * k, (255.6 - 518) * k, Math.max(1.4, 26 * k), 0, Math.PI * 2); g.fill(); }
+      star(g, lr, err ? undefined : LIT);
       g.restore();
     };
     raf = requestAnimationFrame(loop);
